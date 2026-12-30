@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi" data-type="software" data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luyện Tập Morse | Bin Kỹ Năng</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=sd2">
+  <script src="common.js?v=sd2" defer></script>
+  <style>
+    .beacon-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-sm);
+    }
+    .beacon-led {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--p-muted);
+      transition: all 0.08s ease;
+      flex-shrink: 0;
+    }
+    .beacon-led.on {
+      background: var(--p-accent);
+      box-shadow: 0 0 14px var(--p-accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div id="sidebar-container"></div>
+  </aside>
+
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn mobile-topbar-menu" id="menuToggle"></button>
+            <h1 class="page-title" id="statusHeader">Luyện Tập Morse</h1>
+          </div>
+          <span class="page-badge">MORSE_TX</span>
+        </div>
+      </header>
+
+      <div class="container">
+        <div id="subnav-container" data-subnav="morse"></div>
+
+        <div class="workspace-grid controls-first">
+          <!-- Controls -->
+          <section class="col-controls stack">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Tùy Chọn Bản Tin</h2>
+              </div>
+              <div class="stack" style="gap:12px;">
+                <div>
+                  <label class="field-label" for="speedSelect">Tốc độ phát</label>
+                  <select id="speedSelect" class="select">
+                    <option value="slow">Chậm (Khoảng nghỉ dài)</option>
+                    <option value="normal" selected>Bình thường</option>
+                    <option value="fast">Nhanh</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="field-label" for="modeSelect">Chế độ</label>
+                  <select id="modeSelect" class="select">
+                    <option value="translate" selected>Dịch Morse (Tự nhập)</option>
+                    <option value="group8">Level 1: 8 Chữ (E I S H T M O CH)</option>
+                    <option value="group6">Level 2: 6 Chữ (A W J N D B)</option>
+                    <option value="full">Level 3: Full Chữ (Ngẫu nhiên)</option>
+                  </select>
+                </div>
+
+                <div class="flex-row" style="align-items:flex-end;">
+                  <div style="width:92px;">
+                    <label class="field-label" for="wordCountInput">Số từ</label>
+                    <input type="number" id="wordCountInput" value="5" min="1" max="100" class="input input-mono" style="text-align:center;" disabled>
+                  </div>
+                  <button type="button" id="btnGenerate" class="btn btn-primary" style="flex:1;" disabled>
+                    <span data-icon="shuffle" style="display:inline-flex;"></span>
+                    <span>Tạo Ngẫu Nhiên</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Phát Tín Hiệu</h2>
+                <button type="button" id="btnClear" class="icon-btn danger" data-icon="trash" title="Xóa bản tin" aria-label="Xóa bản tin"></button>
+              </div>
+              <div class="stack" style="gap:10px;">
+                <div class="beacon-bar">
+                  <div class="beacon-led" id="beaconLed"></div>
+                  <span class="text-muted" id="txStatus" style="font-family:var(--font-mono);">Sẵn sàng phát</span>
+                </div>
+
+                <button type="button" id="btnPlay" class="btn btn-primary btn-full" style="min-height:52px; font-size:14.5px;">
+                  <span data-icon="play" style="display:inline-flex;"></span>
+                  <span id="playBtnLabel">PHÁT BẢN TIN</span>
+                </button>
+
+                <div class="grid-2">
+                  <button type="button" id="btnStop" class="btn btn-secondary" disabled>
+                    <span data-icon="stop" style="display:inline-flex;"></span>
+                    <span>Dừng</span>
+                  </button>
+                  <button type="button" id="btnReset" class="btn btn-secondary">
+                    <span data-icon="replay" style="display:inline-flex;"></span>
+                    <span>Phát Lại</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Main I/O -->
+          <section class="col-main stack">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Văn Bản Gốc</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnPasteInput" data-icon="paste" title="Dán" aria-label="Dán văn bản"></button>
+                  <button type="button" class="icon-btn" id="btnShowHide" data-icon="eye" title="Ẩn / Hiện chữ" aria-label="Ẩn hoặc hiện văn bản"></button>
+                  <button type="button" class="icon-btn" id="btnViewRaw" data-icon="expand" title="Phóng to" aria-label="Phóng to văn bản gốc"></button>
+                </div>
+              </div>
+              <textarea id="inputText" class="textarea" placeholder="Nhập hoặc dán văn bản cần chuyển sang Morse..." autocomplete="off" spellcheck="false"></textarea>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title muted">Chuyển Đổi Telex</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnCopyTelex" data-icon="copy" title="Sao chép Telex" aria-label="Sao chép Telex"></button>
+                  <button type="button" class="icon-btn" id="btnViewTelex" data-icon="expand" title="Phóng to Telex" aria-label="Phóng to Telex"></button>
+                </div>
+              </div>
+              <div class="output-box compact" id="telexPreview">-</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Mã Morse Đầu Ra</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnCopyMorse" data-icon="copy" title="Sao chép mã Morse" aria-label="Sao chép mã Morse"></button>
+                  <button type="button" class="icon-btn" id="btnExpandMorse" data-icon="expand" title="Phóng to mã Morse" aria-label="Phóng to mã Morse"></button>
+                </div>
+              </div>
+              <div class="output-box morse-display" id="outputMorse">... --- ...</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="infoModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-title" id="modalTitle">CHI TIẾT</div>
+      <div class="modal-body-box" id="modalBody"></div>
+      <button type="button" class="btn btn-primary btn-full" id="btnCloseModal">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SOUND_PATH = 'sounds_morse/';
+      const morseMap = {
+        A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',
+        K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',
+        U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',CH:'----',
+        0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'
+      };
+
+      const staticPhrases = {
+        group8: ['TIM','EM','HOM','TOM','CHOM','CHET','CHI','CHO','MOI','SOM','CHIM','THI','THE','THEM','THOM','HIEM','MOT','MIET'],
+        group6: ['HOC','HIEM','HEM','HEN','HE','HO','HOA','DEM','DEN','DE','DO','DOM','DON','ME','MEN','MET','MO','MOT','MON','MOC','MAN','MAT','MAO','NAM','NEN','NEO','NET','NOM','NO','OM','OT','TA','TAM','TAN','TEM','TEN','THO','THE','THEM','THAM','THAN','THAO','CHAM','CHAN','CHE','CHEM','CHEO','CHON','CHOE','CHOA','CHAI','DAO','DA','DAN','DAM','BAN','BAM','BEO','BEN','BO','BON','BE']
+      };
+
+      let realText = '';
+      let isHidden = false;
+      let isPlaying = false;
+      let speedSettings = { charGap: 350, wordGap: 1000 };
+
+      const audioCache = new Map();
+      const activeAudio = new Audio();
+
+      const input = document.getElementById('inputText');
+      const telexPreview = document.getElementById('telexPreview');
+      const output = document.getElementById('outputMorse');
+      const statusHeader = document.getElementById('statusHeader');
+      const btnPlay = document.getElementById('btnPlay');
+      const playBtnLabel = document.getElementById('playBtnLabel');
+      const btnStop = document.getElementById('btnStop');
+      const btnReset = document.getElementById('btnReset');
+      const btnShowHide = document.getElementById('btnShowHide');
+      const modeSelect = document.getElementById('modeSelect');
+      const wordCountInput = document.getElementById('wordCountInput');
+      const btnGenerate = document.getElementById('btnGenerate');
+      const beaconLed = document.getElementById('beaconLed');
+      const txStatus = document.getElementById('txStatus');
+
+      function setUIState(playing) {
+        isPlaying = playing;
+        btnPlay.disabled = playing;
+        btnReset.disabled = playing;
+        btnStop.disabled = !playing;
+        btnPlay.classList.toggle('is-playing', playing);
+        playBtnLabel.textContent = playing ? 'ĐANG PHÁT TÍN HIỆU...' : 'PHÁT BẢN TIN';
+        if (!playing) {
+          beaconLed.classList.remove('on');
+          txStatus.textContent = 'Sẵn sàng phát';
+        }
+      }
+
+      function wordToMorse(word) {
+        const res = [];
+        let i = 0;
+        while (i < word.length) {
+          if (word[i] === 'C' && word[i + 1] === 'H') {
+            res.push(morseMap.CH);
+            i += 2;
+          } else {
+            res.push(morseMap[word[i]] || '');
+            i += 1;
+          }
+        }
+        return res.join(' ');
+      }
+
+      function updateDisplay() {
+        const telexText = BinApp.toTelex(realText);
+        const fullMorse = telexText ? telexText.split(' ').map(wordToMorse).join(' / ') : '';
+
+        output.dataset.fullMorse = isHidden
+          ? (fullMorse.replace(/[^\s/]/g, '*') || '... --- ...')
+          : (fullMorse || '... --- ...');
+
+        btnShowHide.innerHTML = isHidden ? BinApp.ICONS.eyeOff : BinApp.ICONS.eye;
+        btnShowHide.classList.toggle('active-state', isHidden);
+
+        if (telexText.trim()) {
+          if (isHidden) {
+            input.value = realText.replace(/[^\s]/g, '*');
+            telexPreview.textContent = telexText.replace(/[^\s/]/g, '*');
+            output.textContent = fullMorse.replace(/[^\s/]/g, '*');
+          } else {
+            input.value = realText;
+            telexPreview.textContent = telexText;
+            output.textContent = fullMorse;
+          }
+        } else {
+          input.value = isHidden ? realText.replace(/[^\s]/g, '*') : realText;
+          telexPreview.textContent = '-';
+          output.textContent = '... --- ...';
+        }
+      }
+
+      input.addEventListener('input', () => {
+        realText = input.value.toLowerCase();
+        isHidden = false;
+        statusHeader.textContent = 'Luyện Tập Morse';
+        updateDisplay();
+      });
+
+      btnShowHide.onclick = () => {
+        isHidden = !isHidden;
+        updateDisplay();
+      };
+
+      modeSelect.onchange = () => {
+        const isTranslate = modeSelect.value === 'translate';
+        wordCountInput.disabled = isTranslate;
+        btnGenerate.disabled = isTranslate;
+        if (isTranslate) {
+          realText = '';
+          isHidden = false;
+          statusHeader.textContent = 'Luyện Tập Morse';
+          updateDisplay();
+        }
+      };
+
+      btnGenerate.onclick = async () => {
+        const mode = modeSelect.value;
+        if (mode === 'translate') return;
+        const count = Math.max(1, Math.min(100, parseInt(wordCountInput.value, 10) || 5));
+
+        if (mode === 'full') {
+          try {
+            realText = await BinApp.fetchRandomWords(count);
+            statusHeader.textContent = 'Level 3: Full Chữ';
+          } catch {
+            BinApp.showToast('Không thể tải file random.txt');
+            return;
+          }
+        } else {
+          const pool = staticPhrases[mode];
+          const chosen = [];
+          for (let i = 0; i < count; i++) chosen.push(pool[Math.floor(Math.random() * pool.length)]);
+          realText = chosen.join(' ').toLowerCase();
+          statusHeader.textContent = mode === 'group8' ? 'Level 1: 8 Chữ' : 'Level 2: 6 Chữ';
+        }
+        isHidden = true;
+        updateDisplay();
+      };
+
+      document.getElementById('speedSelect').onchange = (e) => {
+        const val = e.target.value;
+        if (val === 'slow') speedSettings = { charGap: 1000, wordGap: 1600 };
+        else if (val === 'normal') speedSettings = { charGap: 350, wordGap: 1000 };
+        else speedSettings = { charGap: 100, wordGap: 500 };
+      };
+
+      function getPreloadedAudio(fileName) {
+        if (!audioCache.has(fileName)) {
+          const a = new Audio(SOUND_PATH + fileName);
+          a.preload = 'auto';
+          audioCache.set(fileName, a);
+        }
+        return audioCache.get(fileName);
+      }
+
+      async function playAudioFile(fileName, label) {
+        return new Promise((resolve) => {
+          if (!isPlaying) { resolve(); return; }
+          txStatus.textContent = 'Đang phát tín hiệu...';
+          beaconLed.classList.add('on');
+          activeAudio.src = SOUND_PATH + fileName;
+          activeAudio.currentTime = 0;
+          const done = () => {
+            beaconLed.classList.remove('on');
+            activeAudio.onended = null;
+            activeAudio.onerror = null;
+            resolve();
+          };
+          activeAudio.onended = done;
+          activeAudio.onerror = done;
+          activeAudio.play().catch(done);
+        });
+      }
+
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      async function startPlaying() {
+        if (isPlaying) return;
+        const text = BinApp.toTelex(realText);
+        if (!text.trim()) {
+          BinApp.showToast('Hãy nhập hoặc tạo văn bản trước');
+          return;
+        }
+
+        getPreloadedAudio('AR.mp3');
+        getPreloadedAudio('NW.mp3');
+        for (const ch of text) {
+          if (morseMap[ch]) getPreloadedAudio(ch + '.mp3');
+        }
+
+        setUIState(true);
+        await sleep(300);
+        await playAudioFile('AR.mp3', 'Bắt đầu (AR)');
+        await sleep(450);
+
+        const words = text.split(' ');
+        for (let i = 0; i < words.length; i++) {
+          if (!isPlaying) break;
+          const word = words[i];
+          let j = 0;
+          while (j < word.length) {
+            if (!isPlaying) break;
+            if (word[j] === 'C' && word[j + 1] === 'H') {
+              await playAudioFile('CH.mp3');
+              j += 2;
+            } else {
+              if (morseMap[word[j]]) {
+                await playAudioFile(word[j] + '.mp3');
+              }
+              j += 1;
+            }
+            if (isPlaying) await sleep(speedSettings.charGap);
+          }
+          if (isPlaying && i < words.length - 1) await sleep(speedSettings.wordGap);
+        }
+
+        if (isPlaying) {
+          await sleep(500);
+          await playAudioFile('NW.mp3', 'Kết thúc (NW)');
+        }
+        stopPlaying();
+      }
+
+      function stopPlaying() {
+        isPlaying = false;
+        try { activeAudio.pause(); activeAudio.currentTime = 0; } catch {}
+        setUIState(false);
+      }
+
+      btnPlay.onclick = startPlaying;
+      btnStop.onclick = stopPlaying;
+      btnReset.onclick = () => { stopPlaying(); setTimeout(startPlaying, 250); };
+      document.getElementById('btnClear').onclick = () => {
+        stopPlaying();
+        realText = '';
+        isHidden = false;
+        statusHeader.textContent = 'Luyện Tập Morse';
+        updateDisplay();
+        BinApp.showToast('Đã xóa bản tin');
+      };
+
+      document.getElementById('btnPasteInput').onclick = () => BinApp.pasteToInput(input);
+      document.getElementById('btnCopyTelex').onclick = () => BinApp.copyText(telexPreview.textContent);
+      document.getElementById('btnCopyMorse').onclick = () => BinApp.copyText(output.dataset.fullMorse);
+      document.getElementById('btnViewRaw').onclick = () => BinApp.openModal(isHidden ? realText.replace(/[^\s]/g, '*') : realText, 'VĂN BẢN GỐC');
+      document.getElementById('btnViewTelex').onclick = () => BinApp.openModal(telexPreview.textContent, 'CHUYỂN ĐỔI TELEX');
+      document.getElementById('btnExpandMorse').onclick = () => BinApp.openModal(output.dataset.fullMorse, 'MÃ MORSE ĐẦU RA');
+
+      updateDisplay();
+    });
+  </script>
+</body>
+</html>

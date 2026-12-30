@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi" data-type="software" data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Học Tập Semaphore | Bin Kỹ Năng</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=sd2">
+  <script src="common.js?v=sd2" defer></script>
+  <style>
+    .sema-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 12px;
+    }
+    .sema-card {
+      background: #ffffff;
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .sema-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--brand-blue);
+    }
+    .sema-card-label {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: #0b0f17;
+    }
+    .sema-card img {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div id="sidebar-container"></div>
+  </aside>
+
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn mobile-topbar-menu" id="menuToggle"></button>
+            <h1 class="page-title">Học Tập Semaphore</h1>
+          </div>
+          <span class="page-badge">26 CHỮ & 10 SỐ</span>
+        </div>
+      </header>
+
+      <div class="container">
+        <div id="subnav-container" data-subnav="semaphore"></div>
+
+        <div class="card">
+          <div class="card-header" style="flex-wrap:wrap;">
+            <h2 class="card-title">Bảng Tra Cứu Tư Thế Cờ Semaphore</h2>
+            <input type="search" id="filterSema" class="input input-mono" placeholder="Tìm chữ (VD: A, 1, K)..." style="max-width:220px; padding:7px 12px; font-size:13px;">
+          </div>
+          <div class="sema-grid" id="semaListGrid"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const alphaList = 'abcdefghijklmnopqrstuvwxyz'.split('');
+      const numMap = { a:'1', b:'2', c:'3', d:'4', e:'5', f:'6', g:'7', h:'8', i:'9', k:'0' };
+      const grid = document.getElementById('semaListGrid');
+      const filterInput = document.getElementById('filterSema');
+
+      function render(query = '') {
+        const q = query.trim().toUpperCase();
+        const items = alphaList.filter((ch) => {
+          if (!q) return true;
+          const num = numMap[ch] || '';
+          return ch.toUpperCase().includes(q) || num.includes(q);
+        });
+
+        grid.innerHTML = items.map((ch) => {
+          const num = numMap[ch];
+          const label = num ? `${ch.toUpperCase()} - ${num}` : ch.toUpperCase();
+          return `
+            <div class="sema-card">
+              <div class="sema-card-label">${label}</div>
+              <img src="img_semaphore/${ch}.png" alt="Semaphore ${label}" loading="lazy" decoding="async" width="76" height="76">
+            </div>
+          `;
+        }).join('');
+      }
+
+      filterInput.addEventListener('input', (e) => render(e.target.value));
+      render();
+    });
+  </script>
+</body>
+</html>

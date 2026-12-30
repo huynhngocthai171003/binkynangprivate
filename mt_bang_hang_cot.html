@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi" data-type="software" data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mật Thư Bảng - Hàng - Cột | Bin Kỹ Năng</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=sd2">
+  <script src="common.js?v=sd2" defer></script>
+</head>
+<body>
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div id="sidebar-container"></div>
+  </aside>
+
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn mobile-topbar-menu" id="menuToggle"></button>
+            <h1 class="page-title">Bảng - Hàng - Cột</h1>
+          </div>
+          <span class="page-badge">MA TRẬN 3×3×3</span>
+        </div>
+      </header>
+
+      <div class="container">
+        <div id="subnav-container" data-subnav="matthu"></div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Bảng Tra Cứu Tọa Độ 3×3×3</h2>
+              <span class="text-muted">Nhấn tiêu đề để đổi tên • Nhấn ô để chọn điểm xuất phát</span>
+            </div>
+            <div class="matrix-wrap" id="blockGridContainer"></div>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Bản Tin Mật Thư</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnPasteBlock" data-icon="paste" title="Dán" aria-label="Dán bản tin"></button>
+                  <button type="button" class="icon-btn" id="btnViewBlockRaw" data-icon="expand" title="Phóng to" aria-label="Phóng to bản tin"></button>
+                  <button type="button" class="icon-btn danger" id="btnClearBlock" data-icon="trash" title="Xóa" aria-label="Xóa bản tin"></button>
+                </div>
+              </div>
+              <textarea id="inputBlockText" class="textarea input-mono" placeholder="Ví dụ: 111 123 231 hoặc 1-1-1 / 2-1-2..." autocomplete="off" spellcheck="false"></textarea>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title amber">Kết Quả Giải Mã</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnCopyBlock" data-icon="copy" title="Sao chép kết quả" aria-label="Sao chép kết quả"></button>
+                  <button type="button" class="icon-btn" id="btnViewBlockOutput" data-icon="expand" title="Phóng to" aria-label="Phóng to kết quả"></button>
+                </div>
+              </div>
+              <div class="output-box amber" id="blockOutputText">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="infoModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-title" id="modalTitle">CHI TIẾT</div>
+      <div class="modal-body-box" id="modalBody"></div>
+      <button type="button" class="btn btn-primary btn-full" id="btnClose">Đóng</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="editModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="card-title" id="editModalTitle">CHỈNH SỬA</div>
+      <label class="field-label" id="editModalLabel" for="editModalInput" style="margin-bottom:0;">Nhập giá trị:</label>
+      <input type="text" id="editModalInput" class="input input-mono" style="text-align:center; font-size:20px; text-transform:uppercase;">
+      <div class="grid-2">
+        <button type="button" class="btn btn-secondary" id="btnEditCancel">Hủy</button>
+        <button type="button" class="btn btn-primary" id="btnEditSave">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const editModal = document.getElementById('editModal');
+      const editModalTitle = document.getElementById('editModalTitle');
+      const editModalLabel = document.getElementById('editModalLabel');
+      const editModalInput = document.getElementById('editModalInput');
+      let onEditSaveCallback = null;
+
+      function openEditModal(title, label, defaultVal, cb) {
+        editModalTitle.textContent = title;
+        editModalLabel.textContent = label;
+        editModalInput.value = defaultVal || '';
+        onEditSaveCallback = cb;
+        editModal.classList.remove('hidden');
+        setTimeout(() => { editModalInput.focus(); editModalInput.select(); }, 50);
+      }
+
+      function closeEditModal() {
+        editModal.classList.add('hidden');
+        onEditSaveCallback = null;
+      }
+
+      document.getElementById('btnEditCancel').onclick = closeEditModal;
+      document.getElementById('btnEditSave').onclick = () => {
+        if (onEditSaveCallback) onEditSaveCallback(editModalInput.value.trim());
+        closeEditModal();
+      };
+      editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEditModal(); });
+      editModalInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('btnEditSave').click();
+        else if (e.key === 'Escape') closeEditModal();
+      });
+
+      const inputBlockText = document.getElementById('inputBlockText');
+      const blockGridContainer = document.getElementById('blockGridContainer');
+      const blockOutputText = document.getElementById('blockOutputText');
+
+      const alphabetList = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      const blockLabelsArr = ['1', '2', '3'];
+      const rowLabelsArr = ['1', '2', '3'];
+      const colLabelsArr = ['1', '2', '3'];
+
+      let selectedStartB = 0, selectedStartR = 0, selectedStartC = 0;
+      let selectedStartChar = 'A';
+      let currentBlockMap = {};
+
+      function renderBlockMatrix() {
+        const matrix3D = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => Array(3).fill('')));
+        currentBlockMap = {};
+
+        let startIdx = alphabetList.indexOf(selectedStartChar);
+        if (startIdx === -1) startIdx = 0;
+
+        let curB = selectedStartB, curR = selectedStartR, curC = selectedStartC;
+
+        for (let i = 0; i < 27; i++) {
+          const ch = i < 26 ? alphabetList[(startIdx + i) % 26] : '⊕';
+          matrix3D[curB][curR][curC] = ch;
+          currentBlockMap[`${blockLabelsArr[curB]}-${rowLabelsArr[curR]}-${colLabelsArr[curC]}`] = ch;
+          currentBlockMap[`${blockLabelsArr[curB]}${rowLabelsArr[curR]}${colLabelsArr[curC]}`] = ch;
+          currentBlockMap[`${curB + 1}${curR + 1}${curC + 1}`] = ch;
+
+          curC++;
+          if (curC >= 3) {
+            curC = 0;
+            curR++;
+            if (curR >= 3) { curR = 0; curB = (curB + 1) % 3; }
+          }
+        }
+
+        let html = `<table class="matrix-table">
+          <thead>
+            <tr>
+              <th colspan="2" style="background:var(--bg-input); width:46px;">B\\H\\C</th>
+              <th colspan="9" style="color:var(--p-accent); background:rgba(40, 59, 144, 0.09);">BẢNG</th>
+            </tr>
+            <tr>
+              <th colspan="2"></th>
+              ${blockLabelsArr.map((lbl, b) => `<th colspan="3" class="th-block-hdr" data-b="${b}" style="color:var(--p-accent); cursor:pointer; border-right:2px solid var(--hairline-strong);">${lbl}</th>`).join('')}
+            </tr>
+          </thead><tbody>`;
+
+        for (let r = 0; r < 3; r++) {
+          html += '<tr>';
+          if (r === 0) {
+            html += `<td rowspan="3" style="color:var(--danger); background:var(--danger-dim); font-weight:800; width:22px; writing-mode:vertical-rl; transform:rotate(180deg); font-size:10px;">HÀNG</td>`;
+          }
+          html += `<td class="td-row-hdr" data-r="${r}" style="color:var(--danger); background:var(--danger-dim); font-weight:700; width:24px; cursor:pointer;">${rowLabelsArr[r]}</td>`;
+          for (let b = 0; b < 3; b++) {
+            for (let c = 0; c < 3; c++) {
+              const isStart = b === selectedStartB && r === selectedStartR && c === selectedStartC;
+              const borderR = c === 2 ? 'border-right:2px solid var(--hairline-strong);' : '';
+              html += `<td class="cell-block ${isStart ? 'matrix-cell-active' : ''}" data-b="${b}" data-r="${r}" data-c="${c}" style="cursor:pointer; font-weight:700; ${borderR}">${matrix3D[b][r][c]}</td>`;
+            }
+          }
+          html += '</tr>';
+        }
+
+        html += `<tr><td colspan="2" style="color:var(--amber); background:var(--amber-dim); font-weight:800;">CỘT</td>`;
+        for (let b = 0; b < 3; b++) {
+          for (let c = 0; c < 3; c++) {
+            const borderR = c === 2 ? 'border-right:2px solid var(--hairline-strong);' : '';
+            html += `<td class="td-col-hdr" data-c="${c}" style="color:var(--amber); background:var(--amber-dim); font-weight:700; cursor:pointer; ${borderR}">${colLabelsArr[c]}</td>`;
+          }
+        }
+        html += '</tr></tbody></table>';
+        blockGridContainer.innerHTML = html;
+
+        blockGridContainer.querySelectorAll('.th-block-hdr').forEach((el) => {
+          el.onclick = () => {
+            const b = parseInt(el.dataset.b, 10);
+            openEditModal(`ĐỔI TÊN BẢNG ${b + 1}`, 'Nhãn mới cho bảng:', blockLabelsArr[b], (val) => {
+              if (val) { blockLabelsArr[b] = val.toUpperCase(); renderBlockMatrix(); }
+            });
+          };
+        });
+
+        blockGridContainer.querySelectorAll('.td-row-hdr').forEach((el) => {
+          el.onclick = () => {
+            const r = parseInt(el.dataset.r, 10);
+            openEditModal(`ĐỔI TÊN HÀNG ${r + 1}`, 'Nhãn mới cho hàng:', rowLabelsArr[r], (val) => {
+              if (val) { rowLabelsArr[r] = val.toUpperCase(); renderBlockMatrix(); }
+            });
+          };
+        });
+
+        blockGridContainer.querySelectorAll('.td-col-hdr').forEach((el) => {
+          el.onclick = () => {
+            const c = parseInt(el.dataset.c, 10);
+            openEditModal(`ĐỔI TÊN CỘT ${c + 1}`, 'Nhãn mới cho cột:', colLabelsArr[c], (val) => {
+              if (val) { colLabelsArr[c] = val.toUpperCase(); renderBlockMatrix(); }
+            });
+          };
+        });
+
+        blockGridContainer.querySelectorAll('.cell-block').forEach((el) => {
+          el.onclick = () => {
+            const b = parseInt(el.dataset.b, 10);
+            const r = parseInt(el.dataset.r, 10);
+            const c = parseInt(el.dataset.c, 10);
+            openEditModal('VỊ TRÍ BẮT ĐẦU', `Chữ cái xuất phát tại [${blockLabelsArr[b]}-${rowLabelsArr[r]}-${colLabelsArr[c]}]:`, selectedStartChar, (val) => {
+              const clean = (val || '').toUpperCase().replace(/[^A-Z]/g, '');
+              if (clean.length > 0) {
+                selectedStartChar = clean[0];
+                selectedStartB = b;
+                selectedStartR = r;
+                selectedStartC = c;
+                renderBlockMatrix();
+              }
+            });
+          };
+        });
+
+        solveBlockCipher();
+      }
+
+      function parseBlockToken(token) {
+        const clean = token.toUpperCase();
+        if (clean.includes('-')) {
+          const parts = clean.split('-').map((p) => p.trim());
+          if (parts.length === 3) return `${parts[0]}-${parts[1]}-${parts[2]}`;
+        }
+        for (const b of blockLabelsArr) {
+          if (clean.startsWith(b)) {
+            const rem1 = clean.substring(b.length);
+            for (const r of rowLabelsArr) {
+              if (rem1.startsWith(r)) {
+                const c = rem1.substring(r.length);
+                if (colLabelsArr.includes(c)) return `${b}-${r}-${c}`;
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      function solveBlockCipher() {
+        const rawText = inputBlockText.value.trim();
+        if (!rawText) {
+          blockOutputText.textContent = '-';
+          return;
+        }
+        const tokens = rawText.split(/[\s,\/]+/).filter(Boolean);
+        let decoded = '';
+        tokens.forEach((tok) => {
+          const clean = tok.toUpperCase();
+          if (clean === '/' || clean === '||') {
+            decoded += ' ';
+            return;
+          }
+          const key = parseBlockToken(clean);
+          if (key && currentBlockMap[key]) decoded += currentBlockMap[key];
+        });
+        blockOutputText.textContent = decoded.trim() || '-';
+      }
+
+      inputBlockText.addEventListener('input', solveBlockCipher);
+      document.getElementById('btnPasteBlock').onclick = () => BinApp.pasteToInput(inputBlockText);
+      document.getElementById('btnClearBlock').onclick = () => { inputBlockText.value = ''; solveBlockCipher(); BinApp.showToast('Đã xóa'); };
+      document.getElementById('btnCopyBlock').onclick = () => BinApp.copyText(blockOutputText.textContent);
+      document.getElementById('btnViewBlockRaw').onclick = () => BinApp.openModal(inputBlockText.value, 'BẢN TIN MẬT THƯ');
+      document.getElementById('btnViewBlockOutput').onclick = () => BinApp.openModal(blockOutputText.textContent, 'KẾT QUẢ GIẢI MÃ');
+
+      renderBlockMatrix();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi" data-type="software" data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mật Thư Khóa Từ (Nha Trang) | Bin Kỹ Năng</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=sd2">
+  <script src="common.js?v=sd2" defer></script>
+  <style>
+    .nt-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 4px;
+    }
+    @media (min-width: 640px) {
+      .nt-grid { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 5px; }
+    }
+    @media (min-width: 1024px) {
+      .nt-grid { grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 3px; }
+    }
+    .nt-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nt-box {
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    @media (min-width: 1024px) {
+      .nt-box { height: 34px; font-size: 13.5px; }
+    }
+    .nt-std { background: var(--surface-light); border: 1px solid var(--border-light); color: #64748b; }
+    .nt-kw { background: var(--indigo); color: #ffffff; }
+    .nt-cipher { background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.25); color: var(--indigo); }
+  </style>
+</head>
+<body>
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div id="sidebar-container"></div>
+  </aside>
+
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn mobile-topbar-menu" id="menuToggle"></button>
+            <h1 class="page-title">Khóa Từ (Nha Trang)</h1>
+          </div>
+          <span class="page-badge">KEYWORD CIPHER</span>
+        </div>
+      </header>
+
+      <div class="container">
+        <div id="subnav-container" data-subnav="matthu"></div>
+
+        <div class="workspace-grid controls-first">
+          <section class="col-controls stack">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Thiết Lập Từ Khóa</h2>
+                <button type="button" id="btnClearKey" class="icon-btn danger" data-icon="trash" title="Xóa từ khóa" aria-label="Xóa từ khóa"></button>
+              </div>
+              <label class="field-label" for="inputKey">Từ khóa (mặc định: NHA TRANG)</label>
+              <input type="text" id="inputKey" class="input input-mono" value="NHA TRANG" placeholder="Nhập từ khóa..." autocomplete="off" spellcheck="false" style="text-transform:uppercase;">
+              <p class="text-muted mt-2" style="margin-bottom:0;">
+                Tự động bỏ dấu tiếng Việt và lọc ký tự trùng lặp để tạo bảng chữ cái khóa.
+              </p>
+            </div>
+          </section>
+
+          <section class="col-main stack">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Bảng Đối Chiếu 26 Chữ Cái (Trên: Gốc • Dưới: Khóa)</h2>
+              </div>
+              <div class="nt-grid" id="ntGrid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Văn Bản Cần Xử Lý</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnPasteInput" data-icon="paste" title="Dán" aria-label="Dán văn bản"></button>
+                  <button type="button" class="icon-btn" id="btnCopyRaw" data-icon="copy" title="Sao chép" aria-label="Sao chép văn bản gốc"></button>
+                  <button type="button" class="icon-btn" id="btnViewRaw" data-icon="expand" title="Phóng to" aria-label="Phóng to văn bản gốc"></button>
+                </div>
+              </div>
+              <textarea id="inputText" class="textarea" placeholder="Nhập hoặc dán văn bản cần mã hóa / giải mã..." autocomplete="off" spellcheck="false"></textarea>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Bản Dịch Xuôi (Gốc → Khóa)</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnCopyForward" data-icon="copy" title="Sao chép" aria-label="Sao chép bản dịch xuôi"></button>
+                  <button type="button" class="icon-btn" id="btnViewForward" data-icon="expand" title="Phóng to" aria-label="Phóng to bản dịch xuôi"></button>
+                </div>
+              </div>
+              <div class="output-box" id="outputForward">-</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title danger">Bản Dịch Ngược (Khóa → Gốc)</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnCopyBackward" data-icon="copy" title="Sao chép" aria-label="Sao chép bản dịch ngược"></button>
+                  <button type="button" class="icon-btn" id="btnViewBackward" data-icon="expand" title="Phóng to" aria-label="Phóng to bản dịch ngược"></button>
+                </div>
+              </div>
+              <div class="output-box danger" id="outputBackward">-</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="infoModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-title" id="modalTitle">CHI TIẾT</div>
+      <div class="modal-body-box" id="modalBody"></div>
+      <button type="button" class="btn btn-primary btn-full" id="btnClose">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const inputKey = document.getElementById('inputKey');
+      const inputText = document.getElementById('inputText');
+      const outputForward = document.getElementById('outputForward');
+      const outputBackward = document.getElementById('outputBackward');
+      const ntGrid = document.getElementById('ntGrid');
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+      function getUniqueKeyChars(keyword) {
+        const clean = BinApp.removeVietnameseAccents(keyword).toUpperCase().replace(/[^A-Z]/g, '');
+        return [...new Set(clean.split(''))];
+      }
+
+      function generateKeywordAlphabet(keyword) {
+        const unique = getUniqueKeyChars(keyword);
+        const seen = new Set(unique);
+        const arr = [...unique];
+        for (const ch of alphabet) {
+          if (!seen.has(ch)) { seen.add(ch); arr.push(ch); }
+        }
+        return arr;
+      }
+
+      function processTranslation() {
+        const key = inputKey.value || 'NHA TRANG';
+        const keyRow = generateKeywordAlphabet(key);
+        const keySet = new Set(getUniqueKeyChars(key));
+
+        ntGrid.innerHTML = alphabet.map((c, idx) => {
+          const kc = keyRow[idx];
+          const customClass = keySet.has(kc) ? 'nt-kw' : 'nt-cipher';
+          return `<div class="nt-pair"><div class="nt-box nt-std">${c}</div><div class="nt-box ${customClass}">${kc}</div></div>`;
+        }).join('');
+
+        const text = inputText.value || '';
+        let forwardRes = '';
+        let backwardRes = '';
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const up = ch.toUpperCase();
+          const sIdx = alphabet.indexOf(up);
+          if (sIdx !== -1) {
+            const m = keyRow[sIdx];
+            forwardRes += ch === ch.toLowerCase() ? m.toLowerCase() : m;
+          } else {
+            forwardRes += ch;
+          }
+
+          const kIdx = keyRow.indexOf(up);
+          if (kIdx !== -1) {
+            const m = alphabet[kIdx];
+            backwardRes += ch === ch.toLowerCase() ? m.toLowerCase() : m;
+          } else {
+            backwardRes += ch;
+          }
+        }
+
+        outputForward.textContent = forwardRes || '-';
+        outputBackward.textContent = backwardRes || '-';
+      }
+
+      inputKey.addEventListener('input', processTranslation);
+      inputText.addEventListener('input', processTranslation);
+      document.getElementById('btnClearKey').onclick = () => { inputKey.value = ''; processTranslation(); BinApp.showToast('Đã xóa khóa'); };
+      document.getElementById('btnPasteInput').onclick = () => BinApp.pasteToInput(inputText);
+      document.getElementById('btnCopyRaw').onclick = () => BinApp.copyText(inputText.value);
+      document.getElementById('btnCopyForward').onclick = () => BinApp.copyText(outputForward.textContent);
+      document.getElementById('btnCopyBackward').onclick = () => BinApp.copyText(outputBackward.textContent);
+      document.getElementById('btnViewRaw').onclick = () => BinApp.openModal(inputText.value, 'VĂN BẢN GỐC');
+      document.getElementById('btnViewForward').onclick = () => BinApp.openModal(outputForward.textContent, 'BẢN DỊCH XUÔI');
+      document.getElementById('btnViewBackward').onclick = () => BinApp.openModal(outputBackward.textContent, 'BẢN DỊCH NGƯỢC');
+
+      processTranslation();
+    });
+  </script>
+</body>
+</html>

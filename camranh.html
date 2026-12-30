@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi" data-type="software" data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mật Thư Dời Chỗ (Cam Ranh) | Bin Kỹ Năng</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=sd2">
+  <script src="common.js?v=sd2" defer></script>
+</head>
+<body>
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div id="sidebar-container"></div>
+  </aside>
+
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn mobile-topbar-menu" id="menuToggle"></button>
+            <h1 class="page-title">Dời Chỗ (Cam Ranh)</h1>
+          </div>
+          <span class="page-badge">TRANSPOSITION</span>
+        </div>
+      </header>
+
+      <div class="container">
+        <div id="subnav-container" data-subnav="matthu"></div>
+
+        <div class="workspace-grid controls-first">
+          <section class="col-controls stack">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Khóa Dời Chỗ</h2>
+                <button type="button" id="btnClear" class="icon-btn danger" data-icon="trash" title="Xóa bản tin" aria-label="Xóa bản tin"></button>
+              </div>
+              <label class="field-label" for="inputKey">Từ khóa cột</label>
+              <input type="text" id="inputKey" class="input input-mono" value="CAM RANH" placeholder="Nhập khóa (VD: CAM RANH)..." autocomplete="off" spellcheck="false" style="text-transform:uppercase;">
+              <p class="text-muted mt-2" style="margin-bottom:0;">
+                Nhấn vào từng ô chữ trong bảng để đánh dấu các ký tự đã đọc.
+              </p>
+            </div>
+          </section>
+
+          <section class="col-main stack">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Bản Tin Mật Thư</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnPasteRaw" data-icon="paste" title="Dán" aria-label="Dán bản tin"></button>
+                  <button type="button" class="icon-btn" id="btnViewRaw" data-icon="expand" title="Phóng to" aria-label="Phóng to bản tin"></button>
+                </div>
+              </div>
+              <textarea id="inputText" class="textarea input-mono" placeholder="Nhập các cụm cột cách nhau bởi dấu cách hoặc / (VD: ABCD EFGH)..." autocomplete="off" spellcheck="false"></textarea>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title amber">Ma Trận Dời Chỗ</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnCopyRow" data-icon="copy" title="Sao chép kết quả đọc theo hàng" aria-label="Sao chép theo hàng"></button>
+                </div>
+              </div>
+              <div class="matrix-wrap" id="tableGrid"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="infoModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-title" id="modalTitle">NỘI DUNG MẬT THƯ</div>
+      <div class="modal-body-box" id="modalBody"></div>
+      <button type="button" class="btn btn-primary btn-full" id="btnClose">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const inputKey = document.getElementById('inputKey');
+      const inputText = document.getElementById('inputText');
+      const tableGrid = document.getElementById('tableGrid');
+      let lastMatrix = [];
+
+      function solve() {
+        const rawKey = inputKey.value.trim();
+        const rawText = inputText.value.trim();
+
+        if (!rawKey || !rawText) {
+          lastMatrix = [];
+          tableGrid.innerHTML = '<div class="text-muted" style="text-align:center; padding:32px;">Hãy nhập khóa và bản tin để dựng ma trận</div>';
+          return;
+        }
+
+        const keyChars = BinApp.toTelexArray(rawKey, true).filter((c) => c !== 'SPACE').map((c) => c.toUpperCase());
+        if (!keyChars.length) return;
+
+        const sortedInfo = keyChars.map((char, index) => ({ char, index }));
+        sortedInfo.sort((a, b) => a.char.localeCompare(b.char) || a.index - b.index);
+        const keyOrder = new Array(keyChars.length);
+        sortedInfo.forEach((item, i) => { keyOrder[item.index] = i + 1; });
+
+        const columns = rawText.split(/[^a-zA-Z0-9]+/).filter((c) => c.length > 0);
+        const maxRows = Math.max(...columns.map((c) => c.length), 1);
+        const matrix = Array.from({ length: maxRows }, () => new Array(keyChars.length).fill(''));
+
+        columns.forEach((colText, index) => {
+          if (index < keyChars.length) {
+            const colPos = keyOrder.indexOf(index + 1);
+            for (let r = 0; r < colText.length; r++) {
+              matrix[r][colPos] = colText[r].toUpperCase();
+            }
+          }
+        });
+
+        lastMatrix = matrix;
+
+        let html = '<table class="matrix-table"><thead><tr>';
+        keyChars.forEach((c) => { html += `<th style="color:var(--p-accent); background:rgba(40, 59, 144, 0.09);">${c}</th>`; });
+        html += '</tr><tr>';
+        keyOrder.forEach((n) => { html += `<th style="color:var(--amber); background:var(--amber-dim); font-size:13px;">${n}</th>`; });
+        html += '</tr></thead><tbody>';
+        matrix.forEach((row) => {
+          html += '<tr>' + row.map((cell) => `<td style="cursor:pointer; font-weight:700;">${cell || '&nbsp;'}</td>`).join('') + '</tr>';
+        });
+        html += '</tbody></table>';
+
+        tableGrid.innerHTML = html;
+        tableGrid.querySelector('table').onclick = (e) => {
+          const cell = e.target.closest('td');
+          if (cell) cell.classList.toggle('matrix-cell-active');
+        };
+      }
+
+      inputKey.addEventListener('input', solve);
+      inputText.addEventListener('input', solve);
+      document.getElementById('btnPasteRaw').onclick = () => BinApp.pasteToInput(inputText);
+      document.getElementById('btnClear').onclick = () => { inputText.value = ''; solve(); BinApp.showToast('Đã xóa bản tin'); };
+      document.getElementById('btnViewRaw').onclick = () => BinApp.openModal(inputText.value, 'BẠCH VĂN GỐC');
+      document.getElementById('btnCopyRow').onclick = () => {
+        const text = lastMatrix.map((r) => r.join('')).join('');
+        BinApp.copyText(text);
+      };
+
+      solve();
+    });
+  </script>
+</body>
+</html>

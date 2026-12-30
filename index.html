@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi" data-type="software" data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mật Thư Thay Thế | Bin Kỹ Năng</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=sd2">
+  <script src="common.js?v=sd2" defer></script>
+</head>
+<body>
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div id="sidebar-container"></div>
+  </aside>
+
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn mobile-topbar-menu" id="menuToggle"></button>
+            <h1 class="page-title">Mật Thư Thay Thế</h1>
+          </div>
+          <span class="page-badge" id="keyBadge">KHÓA: K = 0</span>
+        </div>
+      </header>
+
+      <div class="container">
+        <div id="subnav-container" data-subnav="matthu"></div>
+
+        <div class="workspace-grid controls-first">
+          <!-- Controls -->
+          <section class="col-controls stack">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Cấu Hình Khóa</h2>
+                <button type="button" id="btnClear" class="icon-btn danger" data-icon="trash" title="Xóa trắng" aria-label="Xóa trắng"></button>
+              </div>
+
+              <div class="stack">
+                <div>
+                  <span class="field-label">Bảng chữ cái</span>
+                  <div class="segmented">
+                    <button type="button" class="segmented-btn active" id="langEN">26 Chữ (EN)</button>
+                    <button type="button" class="segmented-btn" id="langVN">29 Chữ (VN)</button>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="field-label">Chế độ thay thế</span>
+                  <div class="segmented">
+                    <button type="button" class="segmented-btn active" id="modeAlpha">Chữ Thay Chữ</button>
+                    <button type="button" class="segmented-btn" id="modeNum">Số Thay Chữ</button>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="field-label">Thiết lập khóa (Gốc = Mật)</span>
+                  <div class="flex-row" style="justify-content:center; background:var(--bg-input); padding:12px; border-radius:var(--r-md); border:1px solid var(--hairline);">
+                    <input type="text" id="findBase" class="input input-mono" style="width:70px; text-align:center; font-size:22px; text-transform:uppercase; color:var(--p-accent);" placeholder="G" maxlength="1" aria-label="Ký tự gốc">
+                    <span style="font-weight:800; font-size:22px; color:var(--p-accent);">=</span>
+                    <input type="text" id="findCoded" class="input input-mono" style="width:78px; text-align:center; font-size:22px; text-transform:uppercase; color:var(--amber);" placeholder="M" maxlength="2" aria-label="Ký tự mật">
+                  </div>
+
+                  <div class="mt-2">
+                    <div class="text-muted" style="margin-bottom:4px;">Chọn nhanh chữ gốc:</div>
+                    <div class="picker-strip" id="scrollBase"></div>
+                  </div>
+                  <div class="mt-2">
+                    <div class="text-muted" style="margin-bottom:4px;">Chọn nhanh giá trị mật:</div>
+                    <div class="picker-strip" id="scrollCoded"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Main I/O -->
+          <section class="col-main stack">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Văn Bản Cần Giải / Mã</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnPasteInput" data-icon="paste" title="Dán từ bộ nhớ tạm" aria-label="Dán"></button>
+                  <button type="button" class="icon-btn" id="btnCopyRaw" data-icon="copy" title="Sao chép văn bản gốc" aria-label="Sao chép văn bản gốc"></button>
+                  <button type="button" class="icon-btn" id="btnViewRaw" data-icon="expand" title="Phóng to" aria-label="Phóng to văn bản gốc"></button>
+                </div>
+              </div>
+              <textarea id="inputText" class="textarea" placeholder="Nhập hoặc dán nội dung mật thư / bạch văn..." autocomplete="off" spellcheck="false"></textarea>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Bản Dịch Xuôi (Giải Mã)</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnCopyForward" data-icon="copy" title="Sao chép kết quả giải mã" aria-label="Sao chép giải mã"></button>
+                  <button type="button" class="icon-btn" id="btnViewForward" data-icon="expand" title="Phóng to" aria-label="Phóng to giải mã"></button>
+                </div>
+              </div>
+              <div class="output-box" id="outputForward">-</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title danger">Bản Dịch Ngược (Mã Hóa)</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnCopyBackward" data-icon="copy" title="Sao chép kết quả mã hóa" aria-label="Sao chép mã hóa"></button>
+                  <button type="button" class="icon-btn" id="btnViewBackward" data-icon="expand" title="Phóng to" aria-label="Phóng to mã hóa"></button>
+                </div>
+              </div>
+              <div class="output-box danger" id="outputBackward">-</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="infoModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-title" id="modalTitle">CHI TIẾT</div>
+      <div class="modal-body-box" id="modalBody"></div>
+      <button type="button" class="btn btn-primary btn-full" id="btnClose">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const input = document.getElementById('inputText');
+      const outputF = document.getElementById('outputForward');
+      const outputB = document.getElementById('outputBackward');
+      const findBase = document.getElementById('findBase');
+      const findCoded = document.getElementById('findCoded');
+      const scrollBase = document.getElementById('scrollBase');
+      const scrollCoded = document.getElementById('scrollCoded');
+      const modeAlpha = document.getElementById('modeAlpha');
+      const modeNum = document.getElementById('modeNum');
+      const langEN = document.getElementById('langEN');
+      const langVN = document.getElementById('langVN');
+      const keyBadge = document.getElementById('keyBadge');
+
+      let currentKey = 0;
+      let currentMode = 'alpha';
+      let currentLang = 'EN';
+
+      const alphabetEN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      const alphabetVN = ['A','Ă','Â','B','C','D','Đ','E','Ê','G','H','I','K','L','M','N','O','Ô','Ơ','P','Q','R','S','T','U','Ư','V','X','Y'];
+
+      const getActiveAlphabet = () => (currentLang === 'VN' ? alphabetVN : alphabetEN);
+
+      function highlight(parent, item) {
+        parent.querySelectorAll('.picker-chip').forEach((el) => el.classList.remove('selected'));
+        if (item) item.classList.add('selected');
+      }
+
+      function renderPickers() {
+        scrollBase.innerHTML = '';
+        scrollCoded.innerHTML = '';
+        const activeAlpha = getActiveAlphabet();
+
+        activeAlpha.forEach((char) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'picker-chip' + (findBase.value.toUpperCase() === char ? ' selected' : '');
+          btn.textContent = char;
+          btn.onclick = () => {
+            findBase.value = char;
+            highlight(scrollBase, btn);
+            calculateKey();
+          };
+          scrollBase.appendChild(btn);
+        });
+
+        const codedSource = currentMode === 'alpha'
+          ? activeAlpha
+          : Array.from({ length: activeAlpha.length }, (_, i) => String(i + 1));
+
+        codedSource.forEach((val) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'picker-chip' + (findCoded.value.toUpperCase() === val ? ' selected' : '');
+          btn.textContent = val;
+          btn.onclick = () => {
+            findCoded.value = val;
+            highlight(scrollCoded, btn);
+            calculateKey();
+          };
+          scrollCoded.appendChild(btn);
+        });
+
+        modeAlpha.classList.toggle('active', currentMode === 'alpha');
+        modeNum.classList.toggle('active', currentMode === 'num');
+        langEN.classList.toggle('active', currentLang === 'EN');
+        langVN.classList.toggle('active', currentLang === 'VN');
+      }
+
+      function calculateKey() {
+        const activeAlpha = getActiveAlphabet();
+        const baseIdx = activeAlpha.indexOf(findBase.value.trim().toUpperCase());
+        if (baseIdx !== -1) {
+          if (currentMode === 'alpha') {
+            const codedIdx = activeAlpha.indexOf(findCoded.value.trim().toUpperCase());
+            if (codedIdx !== -1) currentKey = (codedIdx - baseIdx + activeAlpha.length) % activeAlpha.length;
+          } else {
+            const numVal = parseInt(findCoded.value, 10);
+            if (!isNaN(numVal)) currentKey = (numVal - 1 - baseIdx + activeAlpha.length) % activeAlpha.length;
+          }
+        }
+        keyBadge.textContent = `KHÓA: K = ${currentKey} (${currentLang})`;
+        updateDisplay();
+      }
+
+      function processText(text, key, isReverse = false) {
+        if (!text) return '-';
+        const activeAlpha = getActiveAlphabet();
+        const N = activeAlpha.length;
+        const upperText = text.toUpperCase();
+
+        if (currentMode === 'alpha') {
+          const shift = isReverse ? key : N - key;
+          let result = '';
+          for (let i = 0; i < upperText.length; i++) {
+            const char = upperText[i];
+            const decomposed = char.normalize('NFD');
+            const baseChar = decomposed[0];
+            const diacritics = decomposed.slice(1);
+            const idx = activeAlpha.indexOf(baseChar);
+            if (idx !== -1) {
+              const newChar = activeAlpha[(idx + shift) % N];
+              result += (newChar + diacritics).normalize('NFC');
+            } else {
+              result += char;
+            }
+          }
+          return result;
+        }
+
+        if (isReverse) {
+          let res = '';
+          for (let i = 0; i < upperText.length; i++) {
+            const char = upperText[i];
+            const idx = activeAlpha.indexOf(char);
+            res += idx !== -1 ? ((idx + key) % N + 1) + ' ' : char;
+          }
+          return res.trim() || '-';
+        }
+
+        return upperText.replace(/\d+/g, (numStr) => {
+          const n = parseInt(numStr, 10);
+          if (n >= 1 && n <= N) return activeAlpha[(n - 1 - key + N * 100) % N];
+          return numStr;
+        });
+      }
+
+      function updateDisplay() {
+        outputF.textContent = processText(input.value, currentKey, false);
+        outputB.textContent = processText(input.value, currentKey, true);
+      }
+
+      langEN.onclick = () => { currentLang = 'EN'; renderPickers(); calculateKey(); };
+      langVN.onclick = () => { currentLang = 'VN'; renderPickers(); calculateKey(); };
+      modeAlpha.onclick = () => { currentMode = 'alpha'; renderPickers(); calculateKey(); };
+      modeNum.onclick = () => { currentMode = 'num'; renderPickers(); calculateKey(); };
+
+      findBase.oninput = calculateKey;
+      findCoded.oninput = calculateKey;
+      input.oninput = updateDisplay;
+
+      document.getElementById('btnPasteInput').onclick = () => BinApp.pasteToInput(input);
+      document.getElementById('btnCopyRaw').onclick = () => BinApp.copyText(input.value);
+      document.getElementById('btnCopyForward').onclick = () => BinApp.copyText(outputF.textContent);
+      document.getElementById('btnCopyBackward').onclick = () => BinApp.copyText(outputB.textContent);
+      document.getElementById('btnViewRaw').onclick = () => BinApp.openModal(input.value, 'VĂN BẢN GỐC');
+      document.getElementById('btnViewForward').onclick = () => BinApp.openModal(outputF.textContent, 'BẢN DỊCH XUÔI (GIẢI MÃ)');
+      document.getElementById('btnViewBackward').onclick = () => BinApp.openModal(outputB.textContent, 'BẢN DỊCH NGƯỢC (MÃ HÓA)');
+
+      document.getElementById('btnClear').onclick = () => {
+        input.value = '';
+        findBase.value = '';
+        findCoded.value = '';
+        currentKey = 0;
+        renderPickers();
+        calculateKey();
+        BinApp.showToast('Đã xóa trắng');
+      };
+
+      renderPickers();
+      calculateKey();
+    });
+  </script>
+</body>
+</html>

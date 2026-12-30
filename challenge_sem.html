@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi" data-type="software" data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thử Thách Semaphore | Bin Kỹ Năng</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=sd2">
+  <script src="common.js?v=sd2" defer></script>
+</head>
+<body>
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div id="sidebar-container"></div>
+  </aside>
+
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn mobile-topbar-menu" id="menuToggle"></button>
+            <h1 class="page-title">Thử Thách Semaphore</h1>
+          </div>
+          <span class="page-badge">CHALLENGE MODE</span>
+        </div>
+      </header>
+
+      <div class="container">
+        <div id="subnav-container" data-subnav="semaphore"></div>
+
+        <div class="workspace-grid">
+          <!-- Flag Stage + Immediate Controls -->
+          <section class="col-main stack">
+            <div class="card" id="stageCard">
+              <div class="card-header">
+                <h2 class="card-title">Quan Sát Tín Hiệu Cờ</h2>
+                <span class="text-muted" id="flagIndicator" style="font-family:var(--font-mono); font-weight:700; color:var(--brand-blue);">SẴN SÀNG</span>
+              </div>
+              <div class="sema-stage">
+                <img id="challenge-sema-img" src="img_semaphore/ss.png" alt="Semaphore Challenge" class="sema-img" width="280" height="280">
+              </div>
+
+              <div class="transport-bar">
+                <button type="button" id="btnChallengeGenerate" class="btn btn-primary" style="flex:1; min-width:150px;">
+                  <span data-icon="shuffle" style="display:inline-flex;"></span>
+                  <span>Tạo Thử Thách Mới</span>
+                </button>
+                <button type="button" id="btnChallengePlay" class="icon-btn" data-icon="replay" title="Phát lại tín hiệu" aria-label="Phát lại tín hiệu"></button>
+              </div>
+
+              <div class="transport-speed">
+                <span class="text-muted" style="font-family:var(--font-mono); white-space:nowrap;">Tốc độ: <strong id="challengeSpeedVal" style="color:var(--brand-navy);">1.2s</strong></span>
+                <input type="range" id="challengeSpeedRange" min="500" max="2500" step="100" value="1200" dir="rtl" aria-label="Tốc độ phát thử thách">
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Nhập Đáp Án Giải Mã</h2>
+                <button type="button" class="icon-btn" id="btnPasteAns" data-icon="paste" title="Dán đáp án" aria-label="Dán đáp án"></button>
+              </div>
+              <div class="flex-row">
+                <input type="text" id="challengeInput" class="input" placeholder="Gõ lại từ/câu vừa đọc được..." autocomplete="off" spellcheck="false" style="flex:1;">
+                <button type="button" id="btnCheckAnswer" class="btn btn-primary" title="Kiểm tra đáp án">
+                  <span data-icon="check" style="display:inline-flex;"></span>
+                  <span>Kiểm Tra</span>
+                </button>
+              </div>
+              <div id="resultFeedback" class="feedback-banner hidden"></div>
+            </div>
+          </section>
+
+          <!-- Score & Word Count -->
+          <section class="col-controls stack" style="position:static;">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Thành Tích</h2>
+              </div>
+              <div class="score-grid">
+                <div class="score-box">
+                  <div class="field-label">Điểm</div>
+                  <div class="score-num" id="challengeScore">0</div>
+                </div>
+                <div class="score-box">
+                  <div class="field-label">Chuỗi Đúng</div>
+                  <div class="score-num amber" id="challengeStreak">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Tùy Chỉnh Độ Dài</h2>
+              </div>
+              <label class="field-label" for="challengeWordCountInput">Số lượng từ mỗi lượt</label>
+              <input type="number" id="challengeWordCountInput" value="3" min="1" max="50" class="input input-mono" style="text-align:center;">
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      BinApp.preloadSemaphoreImages();
+
+      const semaImg = document.getElementById('challenge-sema-img');
+      const flagIndicator = document.getElementById('flagIndicator');
+      const challengeInput = document.getElementById('challengeInput');
+      const btnGenerate = document.getElementById('btnChallengeGenerate');
+      const btnPlay = document.getElementById('btnChallengePlay');
+      const btnCheck = document.getElementById('btnCheckAnswer');
+      const feedback = document.getElementById('resultFeedback');
+      const scoreEl = document.getElementById('challengeScore');
+      const streakEl = document.getElementById('challengeStreak');
+      const wordCountInput = document.getElementById('challengeWordCountInput');
+      const speedRange = document.getElementById('challengeSpeedRange');
+      const speedVal = document.getElementById('challengeSpeedVal');
+
+      let isPlaying = false;
+      let stopRequested = false;
+      let realText = '';
+      let gameScore = 0;
+      let gameStreak = 0;
+
+      speedRange.oninput = () => { speedVal.textContent = (speedRange.value / 1000).toFixed(1) + 's'; };
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      async function playSignal() {
+        if (!realText.trim() || isPlaying) {
+          if (!realText.trim()) BinApp.showToast('Hãy nhấn "Tạo Thử Thách Mới" trước');
+          return;
+        }
+        isPlaying = true;
+        stopRequested = false;
+        flagIndicator.textContent = 'BÁO HIỆU BẮT ĐẦU';
+
+        for (let i = 0; i < 3 && !stopRequested; i++) {
+          semaImg.src = 'img_semaphore/start.png';
+          await sleep(400);
+          semaImg.src = 'img_semaphore/ss.png';
+          await sleep(200);
+        }
+
+        if (!stopRequested) {
+          semaImg.src = 'img_semaphore/ss.png';
+          await sleep(600);
+        }
+
+        flagIndicator.textContent = 'ĐANG PHÁT ĐỀ';
+        const seq = BinApp.toTelexArray(realText);
+        for (const ch of seq) {
+          if (stopRequested) break;
+          semaImg.src = `img_semaphore/${ch === 'SPACE' ? 'ss' : ch.toLowerCase()}.png`;
+          await sleep(parseInt(speedRange.value, 10));
+          semaImg.style.opacity = '0.78';
+          await sleep(25);
+          semaImg.style.opacity = '1';
+        }
+
+        flagIndicator.textContent = 'KẾT THÚC';
+        for (let i = 0; i < 2 && !stopRequested; i++) {
+          semaImg.src = 'img_semaphore/start.png';
+          await sleep(400);
+          semaImg.src = 'img_semaphore/ss.png';
+          await sleep(200);
+        }
+
+        isPlaying = false;
+        semaImg.src = 'img_semaphore/ss.png';
+        flagIndicator.textContent = 'SẴN SÀNG';
+      }
+
+      btnGenerate.onclick = async () => {
+        stopRequested = true;
+        await sleep(80);
+        feedback.classList.add('hidden');
+        challengeInput.value = '';
+        const count = Math.max(1, Math.min(50, parseInt(wordCountInput.value, 10) || 3));
+        try {
+          const txt = await BinApp.fetchRandomWords(count);
+          if (txt) {
+            realText = txt;
+            playSignal();
+          }
+        } catch {
+          BinApp.showToast('Lỗi nạp tệp random.txt');
+        }
+      };
+
+      btnPlay.onclick = () => { if (!isPlaying) playSignal(); };
+      document.getElementById('btnPasteAns').onclick = () => BinApp.pasteToInput(challengeInput);
+
+      function verify() {
+        const correct = realText.trim().toLowerCase();
+        if (!correct) {
+          BinApp.showToast('Chưa có câu hỏi để kiểm tra');
+          return;
+        }
+        const userAns = challengeInput.value.trim().toLowerCase();
+        feedback.classList.remove('hidden', 'ok', 'err');
+        if (userAns === correct) {
+          gameScore += 10;
+          gameStreak += 1;
+          feedback.classList.add('ok');
+          feedback.textContent = 'CHÍNH XÁC! Giải dịch Semaphore xuất sắc.';
+        } else {
+          gameStreak = 0;
+          feedback.classList.add('err');
+          feedback.textContent = 'CHƯA ĐÚNG! Nhấn nút Phát lại ngay dưới hình cờ để xem kỹ hơn.';
+        }
+        scoreEl.textContent = gameScore;
+        streakEl.textContent = gameStreak;
+      }
+
+      btnCheck.onclick = verify;
+      challengeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); verify(); }
+      });
+    });
+  </script>
+</body>
+</html>

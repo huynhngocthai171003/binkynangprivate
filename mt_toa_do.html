@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="vi" data-type="software" data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mật Thư Tọa Độ | Bin Kỹ Năng</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=sd2">
+  <script src="common.js?v=sd2" defer></script>
+</head>
+<body>
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div id="sidebar-container"></div>
+  </aside>
+
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn mobile-topbar-menu" id="menuToggle"></button>
+            <h1 class="page-title">Mật Thư Tọa Độ</h1>
+          </div>
+          <span class="page-badge">MA TRẬN SỐ / CHỮ</span>
+        </div>
+      </header>
+
+      <div class="container">
+        <div id="subnav-container" data-subnav="matthu"></div>
+
+        <div class="workspace-grid controls-first">
+          <section class="col-controls stack">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Cấu Hình Bảng</h2>
+                <button type="button" id="btnCoordClear" class="icon-btn danger" data-icon="trash" title="Xóa văn bản" aria-label="Xóa văn bản"></button>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="coordRows">Số Hàng</label>
+                  <input type="number" id="coordRows" value="4" min="1" max="10" class="input input-mono" style="text-align:center;">
+                </div>
+                <div>
+                  <label class="field-label" for="coordCols">Số Cột</label>
+                  <input type="number" id="coordCols" value="8" min="1" max="10" class="input input-mono" style="text-align:center;">
+                </div>
+              </div>
+              <p class="text-muted mt-2" style="margin-bottom:0;">
+                Nhấn tiêu đề Hàng/Cột để đổi nhãn; nhấn vào ô bất kỳ để đặt chữ cái xuất phát.
+              </p>
+            </div>
+          </section>
+
+          <section class="col-main stack">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Ma Trận Tọa Độ Trực Quan</h2>
+              </div>
+              <div class="matrix-wrap" id="coordGridContainer"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Văn Bản Mật Thư</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnPasteCoord" data-icon="paste" title="Dán" aria-label="Dán văn bản"></button>
+                  <button type="button" class="icon-btn" id="btnViewCoordRaw" data-icon="expand" title="Phóng to" aria-label="Phóng to"></button>
+                </div>
+              </div>
+              <textarea id="inputCoordText" class="textarea input-mono" placeholder="Ví dụ: 1Đ 2T 3N hoặc 1-Đ 2-T / 3-N..." autocomplete="off" spellcheck="false"></textarea>
+            </div>
+
+            <div class="grid-2" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Giải Mã (Hàng → Cột)</h2>
+                  <div class="card-actions">
+                    <button type="button" class="icon-btn" id="btnCopyRC" data-icon="copy" title="Sao chép" aria-label="Sao chép Hàng sang Cột"></button>
+                    <button type="button" class="icon-btn" id="btnViewCoordRC" data-icon="expand" title="Phóng to" aria-label="Phóng to Hàng sang Cột"></button>
+                  </div>
+                </div>
+                <div class="output-box" id="coordOutputRC">-</div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title amber">Giải Mã (Cột → Hàng)</h2>
+                  <div class="card-actions">
+                    <button type="button" class="icon-btn" id="btnCopyCR" data-icon="copy" title="Sao chép" aria-label="Sao chép Cột sang Hàng"></button>
+                    <button type="button" class="icon-btn" id="btnViewCoordCR" data-icon="expand" title="Phóng to" aria-label="Phóng to Cột sang Hàng"></button>
+                  </div>
+                </div>
+                <div class="output-box amber" id="coordOutputCR">-</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="infoModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-title" id="modalTitle">CHI TIẾT</div>
+      <div class="modal-body-box" id="modalBody"></div>
+      <button type="button" class="btn btn-primary btn-full" id="btnClose">Đóng</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="editModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="card-title" id="editModalTitle">CHỈNH SỬA</div>
+      <label class="field-label" id="editModalLabel" for="editModalInput" style="margin-bottom:0;">Nhập giá trị:</label>
+      <input type="text" id="editModalInput" class="input input-mono" style="text-align:center; font-size:20px; text-transform:uppercase;">
+      <div class="grid-2">
+        <button type="button" class="btn btn-secondary" id="btnEditCancel">Hủy</button>
+        <button type="button" class="btn btn-primary" id="btnEditSave">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const editModal = document.getElementById('editModal');
+      const editModalTitle = document.getElementById('editModalTitle');
+      const editModalLabel = document.getElementById('editModalLabel');
+      const editModalInput = document.getElementById('editModalInput');
+      let onEditSaveCallback = null;
+
+      function openEditModal(title, label, defaultVal, cb) {
+        editModalTitle.textContent = title;
+        editModalLabel.textContent = label;
+        editModalInput.value = defaultVal || '';
+        onEditSaveCallback = cb;
+        editModal.classList.remove('hidden');
+        setTimeout(() => { editModalInput.focus(); editModalInput.select(); }, 50);
+      }
+
+      function closeEditModal() {
+        editModal.classList.add('hidden');
+        onEditSaveCallback = null;
+      }
+
+      document.getElementById('btnEditCancel').onclick = closeEditModal;
+      document.getElementById('btnEditSave').onclick = () => {
+        if (onEditSaveCallback) onEditSaveCallback(editModalInput.value.trim());
+        closeEditModal();
+      };
+      editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEditModal(); });
+      editModalInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('btnEditSave').click();
+        else if (e.key === 'Escape') closeEditModal();
+      });
+
+      const coordRowsInput = document.getElementById('coordRows');
+      const coordColsInput = document.getElementById('coordCols');
+      const inputCoordText = document.getElementById('inputCoordText');
+      const coordGridContainer = document.getElementById('coordGridContainer');
+      const coordOutputRC = document.getElementById('coordOutputRC');
+      const coordOutputCR = document.getElementById('coordOutputCR');
+
+      const alphabetList = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      let selectedStartR = 0, selectedStartC = 0, selectedStartChar = 'A';
+      const rowLabelsArr = ['1', '2', '3', '4'];
+      const colLabelsArr = ['Đ', 'ĐN', 'T', 'TN', 'N', 'TB', 'B', 'ĐB'];
+      let currentMatrixMap = {};
+
+      function renderCoordinateMatrix() {
+        const numRows = Math.max(1, Math.min(10, parseInt(coordRowsInput.value, 10) || 4));
+        const numCols = Math.max(1, Math.min(10, parseInt(coordColsInput.value, 10) || 8));
+
+        if (selectedStartR >= numRows) selectedStartR = numRows - 1;
+        if (selectedStartC >= numCols) selectedStartC = numCols - 1;
+
+        while (rowLabelsArr.length < numRows) rowLabelsArr.push(String(rowLabelsArr.length + 1));
+        while (colLabelsArr.length < numCols) colLabelsArr.push(String(colLabelsArr.length + 1));
+
+        const maxChars = Math.min(26, numRows * numCols);
+        const availableAlpha = alphabetList.slice(0, maxChars);
+        let startIdx = availableAlpha.indexOf(selectedStartChar);
+        if (startIdx === -1) startIdx = 0;
+
+        const matrix = Array.from({ length: numRows }, () => Array(numCols).fill(''));
+        currentMatrixMap = {};
+
+        let curR = selectedStartR, curC = selectedStartC;
+
+        for (let i = 0; i < availableAlpha.length; i++) {
+          const ch = availableAlpha[(startIdx + i) % availableAlpha.length];
+          matrix[curR][curC] = ch;
+          currentMatrixMap[`${rowLabelsArr[curR]}-${colLabelsArr[curC]}`] = ch;
+          currentMatrixMap[`${curR + 1}-${curC + 1}`] = ch;
+          curC++;
+          if (curC >= numCols) { curC = 0; curR = (curR + 1) % numRows; }
+        }
+
+        let html = '<table class="matrix-table"><thead><tr><th style="color:var(--danger); background:var(--danger-dim); width:52px;">R\\C</th>';
+        for (let c = 0; c < numCols; c++) {
+          html += `<th class="th-col-header" data-c="${c}" style="color:var(--p-accent); background:rgba(40, 59, 144, 0.09); cursor:pointer;">${colLabelsArr[c]}</th>`;
+        }
+        html += '</tr></thead><tbody>';
+
+        for (let r = 0; r < numRows; r++) {
+          html += `<tr><td class="td-row-header" data-r="${r}" style="color:var(--danger); background:var(--danger-dim); font-weight:700; cursor:pointer;">${rowLabelsArr[r]}</td>`;
+          for (let c = 0; c < numCols; c++) {
+            const cellChar = matrix[r][c] || '&nbsp;';
+            const isStart = r === selectedStartR && c === selectedStartC;
+            html += `<td class="cell-coord ${isStart ? 'matrix-cell-active' : ''}" data-r="${r}" data-c="${c}" style="cursor:pointer; font-weight:700;">${cellChar}</td>`;
+          }
+          html += '</tr>';
+        }
+        html += '</tbody></table>';
+        coordGridContainer.innerHTML = html;
+
+        coordGridContainer.querySelectorAll('.th-col-header').forEach((th) => {
+          th.onclick = () => {
+            const c = parseInt(th.dataset.c, 10);
+            openEditModal(`ĐỔI TÊN CỘT ${c + 1}`, 'Nhãn mới cho cột:', colLabelsArr[c], (val) => {
+              if (val) { colLabelsArr[c] = val.toUpperCase(); renderCoordinateMatrix(); }
+            });
+          };
+        });
+
+        coordGridContainer.querySelectorAll('.td-row-header').forEach((td) => {
+          td.onclick = () => {
+            const r = parseInt(td.dataset.r, 10);
+            openEditModal(`ĐỔI TÊN HÀNG ${r + 1}`, 'Nhãn mới cho hàng:', rowLabelsArr[r], (val) => {
+              if (val) { rowLabelsArr[r] = val.toUpperCase(); renderCoordinateMatrix(); }
+            });
+          };
+        });
+
+        coordGridContainer.querySelectorAll('.cell-coord').forEach((cell) => {
+          cell.onclick = () => {
+            const r = parseInt(cell.dataset.r, 10);
+            const c = parseInt(cell.dataset.c, 10);
+            openEditModal('VỊ TRÍ BẮT ĐẦU', `Chữ cái xuất phát tại [${rowLabelsArr[r]} - ${colLabelsArr[c]}]:`, selectedStartChar, (val) => {
+              const clean = (val || '').toUpperCase().replace(/[^A-Z]/g, '');
+              if (clean.length > 0) {
+                selectedStartChar = clean[0];
+                selectedStartR = r;
+                selectedStartC = c;
+                renderCoordinateMatrix();
+              }
+            });
+          };
+        });
+
+        solveCoordinateCipher();
+      }
+
+      function parseTokenToPair(token, firstList, secondList) {
+        const clean = token.toUpperCase();
+        if (clean.includes('-')) {
+          const parts = clean.split('-').map((p) => p.trim());
+          if (parts.length === 2) return parts;
+        }
+        for (const l1 of firstList) {
+          if (clean.startsWith(l1)) {
+            const rem = clean.substring(l1.length);
+            if (secondList.includes(rem)) return [l1, rem];
+          }
+        }
+        return null;
+      }
+
+      function solveCoordinateCipher() {
+        const rawText = inputCoordText.value.trim();
+        if (!rawText) {
+          coordOutputRC.textContent = '-';
+          coordOutputCR.textContent = '-';
+          return;
+        }
+        const tokens = rawText.split(/[\s,\/]+/).filter(Boolean);
+        let decodedCR = '';
+        let decodedRC = '';
+
+        tokens.forEach((tok) => {
+          const clean = tok.toUpperCase();
+          if (clean === '/' || clean === '||') {
+            decodedCR += ' ';
+            decodedRC += ' ';
+            return;
+          }
+          const pairCR = parseTokenToPair(clean, colLabelsArr, rowLabelsArr);
+          if (pairCR && currentMatrixMap[`${pairCR[1]}-${pairCR[0]}`]) {
+            decodedCR += currentMatrixMap[`${pairCR[1]}-${pairCR[0]}`];
+          }
+          const pairRC = parseTokenToPair(clean, rowLabelsArr, colLabelsArr);
+          if (pairRC && currentMatrixMap[`${pairRC[0]}-${pairRC[1]}`]) {
+            decodedRC += currentMatrixMap[`${pairRC[0]}-${pairRC[1]}`];
+          }
+        });
+
+        coordOutputCR.textContent = decodedCR.trim() || '-';
+        coordOutputRC.textContent = decodedRC.trim() || '-';
+      }
+
+      coordRowsInput.addEventListener('input', renderCoordinateMatrix);
+      coordColsInput.addEventListener('input', renderCoordinateMatrix);
+      inputCoordText.addEventListener('input', solveCoordinateCipher);
+
+      document.getElementById('btnCoordClear').onclick = () => { inputCoordText.value = ''; solveCoordinateCipher(); BinApp.showToast('Đã xóa văn bản'); };
+      document.getElementById('btnPasteCoord').onclick = () => BinApp.pasteToInput(inputCoordText);
+      document.getElementById('btnCopyRC').onclick = () => BinApp.copyText(coordOutputRC.textContent);
+      document.getElementById('btnCopyCR').onclick = () => BinApp.copyText(coordOutputCR.textContent);
+      document.getElementById('btnViewCoordRaw').onclick = () => BinApp.openModal(inputCoordText.value, 'VĂN BẢN GỐC');
+      document.getElementById('btnViewCoordRC').onclick = () => BinApp.openModal(coordOutputRC.textContent, 'GIẢI MÃ (HÀNG → CỘT)');
+      document.getElementById('btnViewCoordCR').onclick = () => BinApp.openModal(coordOutputCR.textContent, 'GIẢI MÃ (CỘT → HÀNG)');
+
+      renderCoordinateMatrix();
+    });
+  </script>
+</body>
+</html>

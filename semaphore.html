@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi" data-type="software" data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luyện Tập Semaphore | Bin Kỹ Năng</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=sd2">
+  <script src="common.js?v=sd2" defer></script>
+</head>
+<body>
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div id="sidebar-container"></div>
+  </aside>
+
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn mobile-topbar-menu" id="menuToggle"></button>
+            <h1 class="page-title">Luyện Tập Semaphore</h1>
+          </div>
+          <span class="page-badge">FLAG_SIGNAL</span>
+        </div>
+      </header>
+
+      <div class="container">
+        <div id="subnav-container" data-subnav="semaphore"></div>
+
+        <div class="workspace-grid">
+          <!-- Left / Top: Flag Stage + Immediate Transport Controls -->
+          <section class="col-main stack">
+            <div class="card" id="stageCard">
+              <div class="card-header">
+                <h2 class="card-title">Tư Thế Cờ Semaphore</h2>
+                <span class="text-muted" id="flagIndicator" style="font-family:var(--font-mono); font-weight:700; color:var(--brand-blue);">SẴN SÀNG</span>
+              </div>
+
+              <div class="sema-stage">
+                <img id="sema-img" src="img_semaphore/ss.png" alt="Semaphore Signal" class="sema-img" width="280" height="280">
+              </div>
+
+              <!-- Transport Controls directly attached to Stage (zero scroll on mobile!) -->
+              <div class="transport-bar">
+                <button type="button" id="btnPlay" class="btn btn-primary" style="flex:1; min-width:140px;">
+                  <span data-icon="play" style="display:inline-flex;"></span>
+                  <span id="playBtnLabel">PHÁT BẢN TIN</span>
+                </button>
+                <button type="button" id="btnStop" class="icon-btn" data-icon="stop" title="Dừng phát" aria-label="Dừng phát" disabled></button>
+                <button type="button" id="btnReset" class="icon-btn" data-icon="replay" title="Phát lại" aria-label="Phát lại"></button>
+                <button type="button" id="btnClear" class="icon-btn danger" data-icon="trash" title="Xóa bản tin" aria-label="Xóa bản tin"></button>
+              </div>
+
+              <div class="transport-speed">
+                <span class="text-muted" style="font-family:var(--font-mono); white-space:nowrap;">Tốc độ: <strong id="speedVal" style="color:var(--brand-navy);">1.2s</strong></span>
+                <input type="range" id="speedRange" min="500" max="2500" step="100" value="1200" dir="rtl" aria-label="Tốc độ phát cờ">
+              </div>
+            </div>
+          </section>
+
+          <!-- Right / Bottom: Text Input, Random Generator & Telex -->
+          <section class="col-controls stack" style="position:static;">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Tạo Bản Tin Ngẫu Nhiên</h2>
+              </div>
+              <div class="stack" style="gap:10px;">
+                <div>
+                  <label class="field-label" for="modeSelect">Chế độ</label>
+                  <select id="modeSelect" class="select">
+                    <option value="translate" selected>Dịch Semaphore (Tự nhập)</option>
+                    <option value="full">Tạo Văn Bản Ngẫu Nhiên</option>
+                  </select>
+                </div>
+
+                <div class="flex-row" style="align-items:flex-end;">
+                  <div style="width:88px;">
+                    <label class="field-label" for="wordCountInput">Số từ</label>
+                    <input type="number" id="wordCountInput" value="5" min="1" max="100" class="input input-mono" style="text-align:center;">
+                  </div>
+                  <button type="button" id="btnGenerate" class="btn btn-secondary" style="flex:1;">
+                    <span data-icon="shuffle" style="display:inline-flex;"></span>
+                    <span>Tạo Ngẫu Nhiên</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Văn Bản Gốc</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnPasteInput" data-icon="paste" title="Dán" aria-label="Dán văn bản"></button>
+                  <button type="button" class="icon-btn" id="btnShowHide" data-icon="eye" title="Ẩn / Hiện chữ" aria-label="Ẩn hoặc hiện văn bản"></button>
+                  <button type="button" class="icon-btn" id="btnViewRaw" data-icon="expand" title="Phóng to văn bản gốc" aria-label="Phóng to văn bản gốc"></button>
+                </div>
+              </div>
+              <textarea id="inputText" class="textarea" style="height:96px;" placeholder="Nhập hoặc dán chữ cần truyền tín hiệu cờ..." autocomplete="off" spellcheck="false"></textarea>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title muted">Chuỗi Telex Phát Cờ</h2>
+                <div class="card-actions">
+                  <button type="button" class="icon-btn" id="btnCopyTelex" data-icon="copy" title="Sao chép Telex" aria-label="Sao chép Telex"></button>
+                  <button type="button" class="icon-btn" id="btnViewTelex" data-icon="expand" title="Phóng to Telex" aria-label="Phóng to Telex"></button>
+                </div>
+              </div>
+              <div class="output-box compact" id="telexPreview">-</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="infoModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-title" id="modalTitle">CHI TIẾT</div>
+      <div class="modal-body-box" id="modalBody"></div>
+      <button type="button" class="btn btn-primary btn-full" id="btnCloseModal">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      BinApp.preloadSemaphoreImages();
+
+      const stageCard = document.getElementById('stageCard');
+      const semaImg = document.getElementById('sema-img');
+      const input = document.getElementById('inputText');
+      const telexPreview = document.getElementById('telexPreview');
+      const speedRange = document.getElementById('speedRange');
+      const speedVal = document.getElementById('speedVal');
+      const flagIndicator = document.getElementById('flagIndicator');
+      const btnPlay = document.getElementById('btnPlay');
+      const playBtnLabel = document.getElementById('playBtnLabel');
+      const btnStop = document.getElementById('btnStop');
+      const btnReset = document.getElementById('btnReset');
+      const btnShowHide = document.getElementById('btnShowHide');
+      const modeSelect = document.getElementById('modeSelect');
+      const wordCountInput = document.getElementById('wordCountInput');
+
+      let isPlaying = false;
+      let stopRequested = false;
+      let isHidden = false;
+      let realText = '';
+
+      speedRange.oninput = () => { speedVal.textContent = (speedRange.value / 1000).toFixed(1) + 's'; };
+
+      function setUIState(playing) {
+        isPlaying = playing;
+        btnPlay.disabled = playing;
+        btnReset.disabled = playing;
+        btnStop.disabled = !playing;
+        btnPlay.classList.toggle('is-playing', playing);
+        playBtnLabel.textContent = playing ? 'ĐANG PHÁT CỜ...' : 'PHÁT BẢN TIN';
+        if (!playing) flagIndicator.textContent = 'SẴN SÀNG';
+      }
+
+      function updateDisplay() {
+        const arr = BinApp.toTelexArray(realText);
+        const telexFull = arr.map((c) => (c === 'SPACE' ? '/' : c.toUpperCase())).join(' ');
+        btnShowHide.innerHTML = isHidden ? BinApp.ICONS.eyeOff : BinApp.ICONS.eye;
+        btnShowHide.classList.toggle('active-state', isHidden);
+
+        if (isHidden) {
+          input.value = realText.replace(/[^\s]/g, '*');
+          telexPreview.textContent = telexFull.replace(/[^\s/]/g, '*');
+        } else {
+          input.value = realText;
+          telexPreview.textContent = telexFull || '-';
+        }
+      }
+
+      modeSelect.onchange = () => {
+        if (modeSelect.value === 'translate') {
+          realText = '';
+          isHidden = false;
+          updateDisplay();
+        }
+      };
+
+      input.oninput = () => {
+        realText = input.value.toLowerCase();
+        isHidden = false;
+        updateDisplay();
+      };
+
+      btnShowHide.onclick = () => {
+        isHidden = !isHidden;
+        updateDisplay();
+      };
+
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      async function playSignalSequence() {
+        if (!realText.trim() || isPlaying) {
+          if (!realText.trim()) BinApp.showToast('Hãy nhập hoặc tạo văn bản trước');
+          return;
+        }
+        stageCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        setUIState(true);
+        stopRequested = false;
+
+        for (let i = 0; i < 3 && !stopRequested; i++) {
+          flagIndicator.textContent = 'BÁO HIỆU BẮT ĐẦU';
+          semaImg.src = 'img_semaphore/start.png';
+          await sleep(400);
+          semaImg.src = 'img_semaphore/ss.png';
+          await sleep(200);
+        }
+
+        if (!stopRequested) {
+          semaImg.src = 'img_semaphore/ss.png';
+          await sleep(600);
+        }
+
+        const sequence = BinApp.toTelexArray(realText);
+        flagIndicator.textContent = 'ĐANG TRUYỀN TIN';
+        for (const char of sequence) {
+          if (stopRequested) break;
+          semaImg.src = `img_semaphore/${char === 'SPACE' ? 'ss' : char.toLowerCase()}.png`;
+          await sleep(parseInt(speedRange.value, 10));
+          semaImg.style.opacity = '0.72';
+          await sleep(50);
+          semaImg.style.opacity = '1';
+        }
+
+        for (let i = 0; i < 2 && !stopRequested; i++) {
+          flagIndicator.textContent = 'KẾT THÚC BẢN TIN';
+          semaImg.src = 'img_semaphore/start.png';
+          await sleep(400);
+          semaImg.src = 'img_semaphore/ss.png';
+          await sleep(200);
+        }
+
+        semaImg.src = 'img_semaphore/ss.png';
+        setUIState(false);
+      }
+
+      btnPlay.onclick = playSignalSequence;
+      btnStop.onclick = () => { stopRequested = true; semaImg.src = 'img_semaphore/ss.png'; setUIState(false); };
+      btnReset.onclick = () => { stopRequested = true; setUIState(false); setTimeout(playSignalSequence, 250); };
+      document.getElementById('btnClear').onclick = () => {
+        stopRequested = true;
+        realText = '';
+        isHidden = false;
+        semaImg.src = 'img_semaphore/ss.png';
+        setUIState(false);
+        updateDisplay();
+        BinApp.showToast('Đã xóa bản tin');
+      };
+
+      document.getElementById('btnGenerate').onclick = async () => {
+        const count = Math.max(1, Math.min(100, parseInt(wordCountInput.value, 10) || 5));
+        try {
+          const txt = await BinApp.fetchRandomWords(count);
+          if (txt) {
+            realText = txt;
+            isHidden = true;
+            updateDisplay();
+            stageCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            BinApp.showToast('Đã tạo bản tin — bấm Phát để xem cờ');
+          }
+        } catch {
+          BinApp.showToast('Lỗi nạp tệp random.txt');
+        }
+      };
+
+      document.getElementById('btnPasteInput').onclick = () => BinApp.pasteToInput(input);
+      document.getElementById('btnCopyTelex').onclick = () => BinApp.copyText(telexPreview.textContent);
+      document.getElementById('btnViewRaw').onclick = () => BinApp.openModal(isHidden ? realText.replace(/[^\s]/g, '*') : realText, 'VĂN BẢN GỐC');
+      document.getElementById('btnViewTelex').onclick = () => BinApp.openModal(telexPreview.textContent, 'CHUYỂN ĐỔI TELEX');
+    });
+  </script>
+</body>
+</html>

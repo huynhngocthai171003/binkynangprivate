@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi" data-type="software" data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Học Tập Morse | Bin Kỹ Năng</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=sd2">
+  <script src="common.js?v=sd2" defer></script>
+  <style>
+    .morse-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .morse-item:hover {
+      border-color: var(--hairline-strong);
+      background: var(--bg-elevated);
+    }
+    .morse-item.playing {
+      border-color: var(--p-accent);
+      box-shadow: 0 0 14px rgba(40, 59, 144, 0.09);
+    }
+    .morse-char { font-size: 18px; font-weight: 800; color: var(--p-accent); }
+    .morse-code { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--p-ink); letter-spacing: 0.12em; }
+  </style>
+</head>
+<body>
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div id="sidebar-container"></div>
+  </aside>
+
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn mobile-topbar-menu" id="menuToggle"></button>
+            <h1 class="page-title">Học Tập Morse</h1>
+          </div>
+          <span class="page-badge">NHẤN ĐỂ NGHE ÂM</span>
+        </div>
+      </header>
+
+      <div class="container">
+        <div id="subnav-container" data-subnav="morse"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Bảng Tra Cứu Đối Xứng (Nhấn vào chữ để nghe âm thanh)</h2>
+          </div>
+          <div id="morseGroups" class="stack" style="gap:20px;"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const GROUPS = [
+        {
+          title: 'Nhóm I: Chữ Cái Cơ Bản (Đối Xứng Điểm & Gạch)',
+          left: [['E','.'],['I','..'],['S','...'],['H','....']],
+          right: [['T','-'],['M','--'],['O','---'],['CH','----']]
+        },
+        {
+          title: 'Nhóm II: Các Cặp Đảo Ngược Phổ Biến',
+          left: [['A','.-'],['W','.--'],['J','.---'],['U','..-'],['R','.-.']],
+          right: [['N','-.'],['D','-..'],['B','-...'],['G','--.'],['K','-.-']]
+        },
+        {
+          title: 'Nhóm III: Chữ Cái Mở Rộng',
+          left: [['F','..-.'],['L','.-..'],['P','.--.'],['V','...-']],
+          right: [['Q','--.-'],['X','-..-'],['Y','-.--'],['Z','--..'],['C','-.-.']]
+        },
+        {
+          title: 'Nhóm IV: Chữ Số (0 - 9)',
+          left: [['1','.----'],['2','..---'],['3','...--'],['4','....-'],['5','.....']],
+          right: [['6','-....'],['7','--...'],['8','---..'],['9','----.'],['0','-----']]
+        }
+      ];
+
+      const audio = new Audio();
+      const container = document.getElementById('morseGroups');
+
+      container.innerHTML = GROUPS.map((g) => `
+        <div>
+          <div class="field-label" style="border-bottom:1px solid var(--hairline); padding-bottom:6px; margin-bottom:10px;">${g.title}</div>
+          <div class="grid-2">
+            <div class="stack" style="gap:8px;">
+              ${g.left.map(([ch, code]) => `
+                <button type="button" class="morse-item" data-char="${ch}">
+                  <span class="morse-char">${ch}</span>
+                  <span class="morse-code">${code}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="stack" style="gap:8px;">
+              ${g.right.map(([ch, code]) => `
+                <button type="button" class="morse-item" data-char="${ch}">
+                  <span class="morse-char">${ch}</span>
+                  <span class="morse-code">${code}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      container.addEventListener('click', (e) => {
+        const btn = e.target.closest('.morse-item');
+        if (!btn) return;
+        const ch = btn.dataset.char;
+        container.querySelectorAll('.morse-item.playing').forEach((el) => el.classList.remove('playing'));
+        btn.classList.add('playing');
+        audio.src = `sounds_morse/${ch}.mp3`;
+        audio.currentTime = 0;
+        audio.onended = () => btn.classList.remove('playing');
+        audio.onerror = () => btn.classList.remove('playing');
+        audio.play().catch(() => btn.classList.remove('playing'));
+      });
+    });
+  </script>
+</body>
+</html>
